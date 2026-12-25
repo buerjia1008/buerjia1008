@@ -21,14 +21,15 @@ SQLite security sandbox, a final-answer guardrail, and a self-built 41-question 
 
 | metric | before | after |
 |---|---|---|
-| dev execution accuracy | 71.4% | **96.4% (27/28)** |
-| held-out test execution accuracy | — | **92.3% (12/13)** |
+| dev execution accuracy | 71.4% | **96.4%–100% (27–28/28)** † |
+| held-out test execution accuracy | — | **92.3% (12/13)** (stable across two runs) |
 | cases with SQL errors | 6 | 0 (test) |
 | mean latency (dev) | 3.36 s | 2.96 s |
 
 - 41 questions (28 dev / 13 test, 8 categories); relaxed + strict execution accuracy, P95 latency, per-category breakdown, per-case SQL trace.
 - Safety: read-only URI, authorizer allowlist, single SELECT/WITH, 100-row cap, 8 s timeout, prompt-injection boundary.
-- 14 unit tests; local Gradio demo with replay / remote / local backends.
+- 20 unit tests; local Gradio demo (replay / remote / local); FastAPI service, Dockerfile and MCP server.
+- Optional BM25 business-definition retrieval layer: hit@1 93.3%, hit@3 100%, MRR 0.967 (kept off by default after a 24/28 ablation).
 
 ### ✍️ English Feedback Agent — rule-grounded writing feedback
 [Repository](https://github.com/buerjia1008/english-agent-eval) · Python · LangGraph · GEC-T5
@@ -46,7 +47,7 @@ no rule confidently applies — never fabricating explanations.
 | JFLEG test corpus GLEU (beam 5) | **43.12** (source-copy 40.47) |
 
 - 13 rule families, LangGraph `StateGraph` + `interrupt`/resume, human-in-the-loop review.
-- 10 unit tests; local Gradio demo with approve/reject flow.
+- 14 unit tests; local Gradio demo with approve/reject flow; 141-edit double-annotation sheets + Cohen's Kappa scorer ready (awaiting two annotators).
 
 ## Tech I use
 Python · PyTorch · Transformers · LangGraph · smolagents · SQLite · Gradio · Git
@@ -55,3 +56,5 @@ Python · PyTorch · Transformers · LangGraph · smolagents · SQLite · Gradio
 - M.S. in Computer Science, China Agricultural University (2026–present)
 - B.Eng. in Computer Science, Shenyang Aerospace University (2022–2026); GPA rank 3/151 (top 2%)
 - National-level awards in AI / robotics and computer design competitions; patents and software copyrights
+
+† Same greedy config rerun: 27/28 (96.4%) then 28/28 (100%); dev-25 is borderline.
