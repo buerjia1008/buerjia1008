@@ -28,7 +28,7 @@ SQLite security sandbox, a final-answer guardrail, and a self-built 41-question 
 
 - 41 questions (28 dev / 13 test, 8 categories); relaxed + strict execution accuracy, P95 latency, per-category breakdown, per-case SQL trace.
 - Safety: read-only URI, authorizer allowlist, single SELECT/WITH, 100-row cap, 8 s timeout, prompt-injection boundary.
-- 20 unit tests; local Gradio demo (replay / remote / local); FastAPI service, Dockerfile and MCP server.
+- 23 unit tests; local Gradio demo (replay / remote / local); FastAPI service, Dockerfile and MCP server.
 - Optional BM25 business-definition retrieval layer: hit@1 93.3%, hit@3 100%, MRR 0.967 (kept off by default after a 24/28 ablation).
 
 ### ✍️ English Feedback Agent — rule-grounded writing feedback
