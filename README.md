@@ -1,4 +1,4 @@
-# Xinjia Shi (史新嘉)
+# Xinjia Shi
 
 **M.S. student in Computer Science · China Agricultural University**  
 AI Agent · LLM Applications · Evaluation
