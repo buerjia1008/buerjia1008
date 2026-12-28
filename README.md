@@ -35,14 +35,16 @@ Natural-language → read-only SQL → grounded answer, with schema-semantic too
 
 | metric | before | after |
 |---|---|---|
-| dev execution accuracy | 71.4% | **96.4%–100% (27–28/28)** † |
-| held-out test execution accuracy | — | **92.3% (12/13)** (stable across two runs) |
+| dev execution accuracy | 71.4% | **28/28 (100%)** † |
+| held-out test execution accuracy | — | **13/13 (100%)** |
+| hard challenge set (12 hand-written questions) | — | **10/12 (83.3%)** |
 | cases with SQL errors | 6 | 0 (test) |
-| mean latency (dev) | 3.36 s | 2.96–3.23 s |
+| mean latency (dev) | 3.36 s | 2.72–3.23 s |
 
 - 41 questions (28 dev / 13 test, 8 categories); relaxed + strict execution accuracy, P95 latency, per-category breakdown, per-case SQL trace.
 - Safety: read-only URI, authorizer allowlist, single SELECT/WITH, 100-row cap, 8 s timeout, prompt-injection boundary.
-- 23 unit tests; local Gradio demo; FastAPI service, Dockerfile and MCP server.
+- 44 unit tests; local Gradio demo; FastAPI service, Dockerfile (end-to-end `/ask` via gateway verified) and MCP server.
+- Security/retrieval/service ablations: SQL red-team 20/20 blocked; hard retrieval hit@1 87.5%, hit@3 100%, MRR 0.938; off-topic routing 6/6 abstained; QueryCache 821×; 40 concurrent requests 66.4 req/s.
 - Optional BM25 business-definition retrieval layer: hit@1 93.3%, hit@3 100%, MRR 0.967 (kept off by default after a 24/28 ablation).
 
 ### English Feedback Agent — rule-grounded writing feedback
@@ -52,14 +54,14 @@ A correction model proposes edits; a LangGraph workflow attributes each edit to 
 
 | metric | value |
 |---|---|
-| rule-attribution coverage (model edits, JFLEG test 747 sentences / 2,488 edits) | **2.2% → 63.5%** |
-| sentences with every edit explained | **0 → 40.0% (299/747)** |
-| coverage on all human references (6,004 pairs / 16,862 edits) | 36.6% |
-| attribution accuracy on 98-edit stratified audit | **97.8% (88/90)** |
+| rule-attribution coverage (model edits, JFLEG test 2,504 edits) | **2.2% → 64.1%** raw / **40.2%** content-only |
+| sentences with every edit explained | **0 → 40.3% (301/747)** |
+| coverage on all human references (6,004 pairs / 16,859 edits) | 37.1% |
+| attribution accuracy on 98-edit stratified audit | **97.8% (88/90)** (Wilson CI 0.923–0.994) |
 | JFLEG test corpus GLEU (beam 5) | **43.12** (source-copy 40.47) |
 
 - 13 rule families, LangGraph `StateGraph` + `interrupt`/resume, human-in-the-loop review.
-- 14 unit tests; local Gradio demo with approve/reject flow; 141-edit double-annotation sheets + Cohen's Kappa scorer ready.
+- 19 unit tests; restart-durable SQLite-WAL checkpointer for human review; FastAPI HITL queue + SSE; 141-edit double-annotation sheets + Cohen's Kappa/PABAK scorer ready.
 
 ## Other experience
 
@@ -85,4 +87,4 @@ Java · SpringBoot · MyBatis · MySQL · Redis · Vue · WeChat Mini Program ·
 - Internship: Agent application development intern (English writing feedback), 2025.10–2026.04
 - National-level awards in AI / robotics and computer design competitions; patents and software copyrights
 
-† Same greedy config rerun: 27/28 (96.4%) then 28/28 (100%); dev-25 is borderline.
+† Primary numbers measured with the gateway model `fast/sn`, deterministic routed retrieval and a tightened prompt; earlier local Qwen2.5-7B runs: dev 27–28/28, test 12/13 (92.3%).
