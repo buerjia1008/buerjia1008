@@ -29,22 +29,24 @@ A work agent for students and teachers. It answers homework and score questions 
 - Public repo contains agent code and demo data only. Course originals, keys, and the live campus system are not published.
 
 ### Agentic Retail Analyst — tool-calling data analysis agent
-[Repository](https://github.com/buerjia1008/agentic-retail-analyst) · Python · smolagents · SQLite · Qwen2.5-7B
+[Repository](https://github.com/buerjia1008/agentic-retail-analyst) · Python · smolagents · SQLite · FastAPI
 
-Natural-language → read-only SQL → grounded answer, with schema-semantic tools, an SQLite security sandbox, a final-answer guardrail, and a self-built 41-question benchmark.
+Natural-language → read-only SQL → grounded answer, with a supervisor routing to specialist sub-agents, a deterministic verifier with escalation fallback, an SQLite security sandbox, and a self-built 53-question benchmark.
 
 | metric | before | after |
 |---|---|---|
 | dev execution accuracy | 71.4% | **28/28 (100%)** † |
 | held-out test execution accuracy | — | **13/13 (100%)** |
-| hard challenge set (12 hand-written questions) | — | **10/12 (83.3%)** |
+| hard challenge set (12 hand-written questions) | 10/12 (83.3%) | **12/12 (100%)** |
+| multi-agent supervisor + verifier + escalation | — | **53/53 (100%)** across dev / test / hard |
 | cases with SQL errors | 6 | 0 (test) |
-| mean latency (dev) | 3.36 s | 2.72–3.23 s |
+| mean latency (dev) | 3.36 s | 3.18 s |
 
-- 41 questions (28 dev / 13 test, 8 categories); relaxed + strict execution accuracy, P95 latency, per-category breakdown, per-case SQL trace.
+- 53 questions (28 dev / 13 test / 12 hard, 8 categories); relaxed + strict execution accuracy, P95 latency, per-category breakdown, per-case SQL trace.
 - Safety: read-only URI, authorizer allowlist, single SELECT/WITH, 100-row cap, 8 s timeout, prompt-injection boundary.
-- 44 unit tests; local Gradio demo; FastAPI service, Dockerfile (end-to-end `/ask` via gateway verified) and MCP server.
-- Security/retrieval/service ablations: SQL red-team 20/20 blocked; hard retrieval hit@1 87.5%, hit@3 100%, MRR 0.938; off-topic routing 6/6 abstained; QueryCache 821×; 40 concurrent requests 66.4 req/s.
+- Multi-agent pipeline: deterministic keyword supervisor → 5 specialist sub-agents → deterministic verifier (SQL evidence, lint, numeric sanity) → Senior Analyst escalation on failure.
+- 54 unit tests; interactive web UI with live execution-path, reasoning/tool trace, route + verifier chips; FastAPI service with bounded admission control (4 concurrent / 16 queued), 503 + `Retry-After` overload fallback, Dockerfile (end-to-end `/ask` via gateway verified) and MCP server.
+- Security/retrieval/service ablations: SQL red-team 20/20 blocked; hard retrieval hit@1 87.5%, hit@3 100%, MRR 0.938; off-topic routing 6/6 abstained; QueryCache 821×; bounded concurrency 15.64 → **60.95 req/s (3.9×)**, P95 −72%; overload burst 20×200 + 40×503 with recovery; agent exception returns structured 200 error (no 500).
 - Optional BM25 business-definition retrieval layer: hit@1 93.3%, hit@3 100%, MRR 0.967 (kept off by default after a 24/28 ablation).
 
 ### English Feedback Agent — rule-grounded writing feedback
@@ -61,7 +63,7 @@ A correction model proposes edits; a LangGraph workflow attributes each edit to 
 | JFLEG test corpus GLEU (beam 5) | **43.12** (source-copy 40.47) |
 
 - 13 rule families, LangGraph `StateGraph` + `interrupt`/resume, human-in-the-loop review.
-- 19 unit tests; restart-durable SQLite-WAL checkpointer for human review; FastAPI HITL queue + SSE; 141-edit double-annotation sheets + Cohen's Kappa/PABAK scorer ready.
+- 24 unit tests; restart-durable SQLite-WAL checkpointer for human review; FastAPI HITL queue + SSE; per-client rate limit (429), bounded admission (4 concurrent / 16 queued → 503), workflow timeout (504) and degraded-model-error fallback with SQLite audit; bounded concurrency 11.93 → **29.33 req/s (2.46×)**; 141-edit double-annotation sheets + Cohen's Kappa/PABAK scorer ready.
 
 ## Other experience
 
@@ -87,4 +89,4 @@ Java · SpringBoot · MyBatis · MySQL · Redis · Vue · WeChat Mini Program ·
 - Internship: Agent application development intern (English writing feedback), 2025.10–2026.04
 - National-level awards in AI / robotics and computer design competitions; patents and software copyrights
 
-† Primary numbers measured with the gateway model `fast/sn`, deterministic routed retrieval and a tightened prompt; earlier local Qwen2.5-7B runs: dev 27–28/28, test 12/13 (92.3%).
+† Primary numbers measured with the gateway model `fast/sn`, deterministic routed retrieval and a tightened prompt; single-agent and multi-agent both score 53/53. Earlier local Qwen2.5-7B comparison: dev 26/28, test 10/13, hard 3/12.
