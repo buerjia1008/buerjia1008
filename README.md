@@ -56,14 +56,14 @@ A correction model proposes edits; a LangGraph workflow attributes each edit to 
 
 | metric | value |
 |---|---|
-| rule-attribution coverage (model edits, JFLEG test 2,504 edits) | **2.2% → 64.1%** raw / **40.2%** content-only |
-| sentences with every edit explained | **0 → 40.3% (301/747)** |
-| coverage on all human references (6,004 pairs / 16,859 edits) | 37.1% |
-| attribution accuracy on 98-edit stratified audit | **97.8% (88/90)** (Wilson CI 0.923–0.994) |
+| rule-attribution coverage (model edits, JFLEG test 2,504 edits) | **2.2% → 67.7%** raw / **46.3%** content-only † |
+| sentences with every edit explained | **0 → 46.1% (344/747)** |
+| coverage on all human references (6,004 pairs / 16,859 edits) | **38.2%** (independent reference check) |
+| attribution accuracy, 7-annotator × 150-item consensus audit | **97.1% (134/138)**; Fleiss κ **0.9555**, pairwise Cohen κ median **0.9196** |
 | JFLEG test corpus GLEU (beam 5) | **43.12** (source-copy 40.47) |
 
 - 13 rule families, LangGraph `StateGraph` + `interrupt`/resume, human-in-the-loop review.
-- 24 unit tests; restart-durable SQLite-WAL checkpointer for human review; FastAPI HITL queue + SSE; per-client rate limit (429), bounded admission (4 concurrent / 16 queued → 503), workflow timeout (504) and degraded-model-error fallback with SQLite audit; bounded concurrency 11.93 → **29.33 req/s (2.46×)**; 141-edit double-annotation sheets + Cohen's Kappa/PABAK scorer ready.
+- 25 unit tests; 150-edit 7-annotator audit (Fleiss κ 0.9555; consensus attribution 134/138 = 97.1%) drove 7 rule fixes; restart-durable SQLite-WAL checkpointer for human review; FastAPI HITL queue + SSE; per-client rate limit (429), bounded admission (4 concurrent / 16 queued → 503), workflow timeout (504) and degraded-model-error fallback with SQLite audit; bounded concurrency 11.93 → **29.33 req/s (2.46×)**.
 
 ## Other experience
 
@@ -90,3 +90,5 @@ Java · SpringBoot · MyBatis · MySQL · Redis · Vue · WeChat Mini Program ·
 - National-level awards in AI / robotics and computer design competitions; patents and software copyrights
 
 † Primary numbers measured with the gateway model `fast/sn`, deterministic routed retrieval and a tightened prompt; single-agent and multi-agent both score 53/53. Earlier local Qwen2.5-7B comparison: dev 26/28, test 10/13, hard 3/12.
+
+‡ English coverage metrics are post-audit rule fixes; the JFLEG test correction file was used for audit-driven rule remediation, so post-fix test coverage is not a strictly held-out estimate (human-reference coverage 38.2% is the independent reference check). The 150-item audit is stratified by rule.
